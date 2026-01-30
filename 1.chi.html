@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>O‘quv Jadvali</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+body{
+    background:#f4f6fb;
+}
+header{
+    background:#4f46e5;
+    color:white;
+    padding:20px 40px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+.nav a{
+    background:white;
+    color:#4f46e5;
+    padding:10px 18px;
+    border-radius:8px;
+    margin-left:10px;
+    text-decoration:none;
+    font-weight:bold;
+}
+.hero{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:60px 40px;
+}
+.hero-text{
+    max-width:500px;
+}
+.hero-text h2{
+    font-size:36px;
+    margin-bottom:20px;
+}
+.hero-text p{
+    font-size:18px;
+    margin-bottom:30px;
+}
+.hero-text button{
+    padding:14px 28px;
+    border:none;
+    background:#4f46e5;
+    color:white;
+    border-radius:10px;
+    cursor:pointer;
+}
+.hero img{
+    width:360px;
+}
+footer{
+    text-align:center;
+    padding:20px;
+    background:#e5e7eb;
+}
+
+/* MODAL */
+.modal{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.5);
+    justify-content:center;
+    align-items:center;
+    z-index:1000;
+}
+.modal-content{
+    background:white;
+    padding:25px;
+    width:350px;
+    border-radius:12px;
+    max-height:90vh;
+    overflow-y:auto;
+}
+.modal-content input,
+.modal-content select{
+    width:100%;
+    padding:10px;
+    margin-bottom:10px;
+    border:1px solid #ddd;
+    border-radius:6px;
+}
+.modal-content button{
+    width:100%;
+    padding:12px;
+    background:#4f46e5;
+    color:white;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:16px;
+}
+.close{
+    text-align:right;
+    cursor:pointer;
+    font-weight:bold;
+    font-size:20px;
+    margin-bottom:10px;
+}
+
+/* JADVAL */
+#dashboard{
+    display:none;
+    padding:40px;
+}
+#welcome{
+    margin-bottom:20px;
+    color:#333;
+}
+.schedule-container{
+    background:white;
+    border-radius:12px;
+    padding:20px;
+    box-shadow:0 4px 12px rgba(0,0,0,0.1);
+    overflow-x:auto;
+}
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:20px;
+}
+th{
+    background:#4f46e5;
+    color:white;
+    padding:15px;
+    text-align:center;
+    border:1px solid #ddd;
+}
+td{
+    padding:12px;
+    border:1px solid #ddd;
+    text-align:center;
+    min-width:150px;
+}
+.days-header{
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:15px;
+}
+.day-btn{
+    padding:8px 15px;
+    background:#e5e7eb;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+}
+.day-btn.active{
+    background:#4f46e5;
+    color:white;
+}
+.logout-btn{
+    padding:8px 20px;
+    background:#dc2626;
+    color:white;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+    float:right;
+    margin-bottom:15px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>📘 O‘quv Jadvali</h1>
+    <div class="nav">
+        <a href="#" onclick="openLogin()">Kirish</a>
+        <a href="#" onclick="openRegister()">Ro‘yxatdan o‘tish</a>
+    </div>
+</header>
+
+<section class="hero" id="home">
+    <div class="hero-text">
+        <h2>Dars jadvaling har doim yoningda!</h2>
+        <p>Sinfingga mos 6 kunlik dars jadvalini tez va qulay ko‘r.</p>
+        <button onclick="openRegister()">Boshlash</button>
+    </div>
+    <img src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png">
+</section>
+
+<section id="dashboard">
+    <button class="logout-btn" onclick="logout()">Chiqish</button>
+    <h2 id="welcome"></h2>
+    
+    <div class="days-header">
+        <button class="day-btn active" onclick="changeDay(1)">Dushanba</button>
+        <button class="day-btn" onclick="changeDay(2)">Seshanba</button>
+        <button class="day-btn" onclick="changeDay(3)">Chorshanba</button>
+        <button class="day-btn" onclick="changeDay(4)">Payshanba</button>
+        <button class="day-btn" onclick="changeDay(5)">Juma</button>
+        <button class="day-btn" onclick="changeDay(6)">Shanba</button>
+    </div>
+    
+    <div class="schedule-container">
+        <table id="scheduleTable">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Dars vaqti</th>
+                    <th id="currentDay">Dushanba</th>
+                </tr>
+            </thead>
+            <tbody id="scheduleBody"></tbody>
+        </table>
+    </div>
+</section>
+
+<footer>© 2026 O‘quv Jadvali</footer>
+
+<!-- REGISTER -->
+<div class="modal" id="registerModal">
+<div class="modal-content">
+<div class="close" onclick="closeModal()">✖</div>
+<h3>Ro‘yxatdan o‘tish</h3>
+
+<input id="r_name" placeholder="Ism">
+<input id="r_surname" placeholder="Familya">
+<select id="r_class">
+<option value="1">1-sinf</option>
+<option value="2">2-sinf</option>
+<option value="3">3-sinf</option>
+<option value="4">4-sinf</option>
+<option value="5">5-sinf</option>
+<option value="6">6-sinf</option>
+<option value="7">7-sinf</option>
+<option value="8">8-sinf</option>
+<option value="9">9-sinf</option>
+<option value="10">10-sinf</option>
+<option value="11">11-sinf</option>
+</select>
+<input id="r_nick" placeholder="Nick name">
+<input id="r_pass" type="password" placeholder="Parol">
+
+<button onclick="registerUser()">Ro‘yxatdan o‘tish</button>
+</div>
+</div>
+
+<!-- LOGIN -->
+<div class="modal" id="loginModal">
+<div class="modal-content">
+<div class="close" onclick="closeModal()">✖</div>
+<h3>Kirish</h3>
+<input id="l_nick" placeholder="Nick name">
+<input id="l_pass" type="password" placeholder="Parol">
+<button onclick="loginUser()">Kirish</button>
+</div>
+</div>
+
+<script>
+let currentUser = null;
+let currentDay = 1;
+const dayNames = ["", "Dushanba", "Seshanba", "Chorshanba", "Payshanba", "Juma", "Shanba"];
+
+function openRegister(){
+    document.getElementById("registerModal").style.display="flex";
+}
+function openLogin(){
+    document.getElementById("loginModal").style.display="flex";
+}
+function closeModal(){
+    document.getElementById("registerModal").style.display="none";
+    document.getElementById("loginModal").style.display="none";
+}
+
+function registerUser(){
+    const user={
+        name:r_name.value,
+        surname:r_surname.value,
+        class:r_class.value,
+        nick:r_nick.value,
+        pass:r_pass.value
+    };
+    if(!user.nick || !user.pass){
+        alert("Nick va parol majburiy");
+        return;
+    }
+    localStorage.setItem("user",JSON.stringify(user));
+    alert("Ro‘yxatdan o‘tildi!");
+    closeModal();
+    openLogin();
+}
+
+function loginUser(){
+    const saved=JSON.parse(localStorage.getItem("user"));
+    if(!saved){
+        alert("Avval ro‘yxatdan o‘ting");
+        return;
+    }
+    if(l_nick.value===saved.nick && l_pass.value===saved.pass){
+        currentUser = saved;
+        closeModal();
+        document.getElementById("home").style.display="none";
+        document.getElementById("dashboard").style.display="block";
+        document.getElementById("welcome").innerText=
+            "Xush kelibsiz, "+saved.name+" ("+saved.class+"-sinf)";
+        showSchedule(saved.class);
+    }else{
+        alert("Nick yoki parol xato");
+    }
+}
+
+function logout() {
+    currentUser = null;
+    document.getElementById("dashboard").style.display = "none";
+    document.getElementById("home").style.display = "flex";
+    l_nick.value = "";
+    l_pass.value = "";
+}
+
+function changeDay(dayNum) {
+    currentDay = dayNum;
+    
+    // Update active button
+    document.querySelectorAll('.day-btn').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    document.querySelectorAll('.day-btn')[dayNum-1].classList.add('active');
+    
+    // Update table header
+    document.getElementById('currentDay').textContent = dayNames[dayNum];
+    
+    // Refresh schedule
+    if (currentUser) {
+        showSchedule(currentUser.class);
+    }
+}
+
+function showSchedule(cls){
+    const scheduleData = {
+        1: { // 1-sinf
+            1: ["Ona tili", "Matematika", "Tasviriy san'at", "Jismoniy tarbiya", "O'qish"],
+            2: ["Matematika", "Ona tili", "Tabiat", "Musiqa", "Tarbiya"],
+            3: ["O'qish", "Matematika", "Jismoniy tarbiya", "Ona tili", "Texnologiya"],
+            4: ["Tabiat", "Ona tili", "Matematika", "Musiqa", "Tasviriy san'at"],
+            5: ["Ona tili", "O'qish", "Jismoniy tarbiya", "Matematika", "Tarbiya"],
+            6: ["Matematika", "Tabiat", "Ona tili", "Texnologiya", "Musiqa"]
+        },
+        2: { // 2-sinf
+            1: ["Ona tili", "Matematika", "Tabiat", "Jismoniy tarbiya", "O'qish"],
+            2: ["Matematika", "O'qish", "Tasviriy san'at", "Musiqa", "Ona tili"],
+            3: ["Ona tili", "Matematika", "Tabiat", "Jismoniy tarbiya", "Texnologiya"],
+            4: ["O'qish", "Matematika", "Tarbiya", "Ona tili", "Musiqa"],
+            5: ["Matematika", "Tabiat", "Ona tili", "Jismoniy tarbiya", "Tasviriy san'at"],
+            6: ["Ona tili", "O'qish", "Matematika", "Texnologiya", "Tabiat"]
+        },
+        3: { // 3-sinf
+            1: ["Ona tili", "Matematika", "Ingliz tili", "Jismoniy tarbiya", "Tabiat"],
+            2: ["Matematika", "O'qish", "Tasviriy san'at", "Musiqa", "Ona tili"],
+            3: ["Ingliz tili", "Matematika", "Ona tili", "Jismoniy tarbiya", "Texnologiya"],
+            4: ["O'qish", "Matematika", "Tabiat", "Tarbiya", "Musiqa"],
+            5: ["Matematika", "Ona tili", "Ingliz tili", "Tabiat", "Tasviriy san'at"],
+            6: ["Ona tili", "O'qish", "Matematika", "Jismoniy tarbiya", "Ingliz tili"]
+        },
+        4: { // 4-sinf
+            1: ["Ona tili", "Matematika", "Ingliz tili", "Tabiat", "Jismoniy tarbiya"],
+            2: ["Matematika", "Tarix", "Tasviriy san'at", "Musiqa", "Ona tili"],
+            3: ["Ingliz tili", "Matematika", "O'qish", "Jismoniy tarbiya", "Texnologiya"],
+            4: ["Tarix", "Matematika", "Tabiat", "Tarbiya", "Musiqa"],
+            5: ["Matematika", "Ona tili", "Ingliz tili", "O'qish", "Tasviriy san'at"],
+            6: ["Ona tili", "Tarix", "Matematika", "Jismoniy tarbiya", "Tabiat"]
+        },
+        5: { // 5-sinf
+            1: ["Ona tili", "Matematika", "Ingliz tili", "Tabiat", "Tarix"],
+            2: ["Matematika", "Geografiya", "Jismoniy tarbiya", "Musiqa", "Ona tili"],
+            3: ["Ingliz tili", "Matematika", "O'qish", "Texnologiya", "Tarbiya"],
+            4: ["Geografiya", "Matematika", "Tabiat", "Tasviriy san'at", "Musiqa"],
+            5: ["Matematika", "Ona tili", "Ingliz tili", "Tarix", "Jismoniy tarbiya"],
+            6: ["Ona tili", "Geografiya", "Matematika", "O'qish", "Tabiat"]
+        },
+        6: { // 6-sinf
+            1: ["Ona tili", "Algebra", "Ingliz tili", "Biologiya", "Tarix"],
+            2: ["Geometriya", "Geografiya", "Jismoniy tarbiya", "Tasviriy san'at", "Ona tili"],
+            3: ["Ingliz tili", "Algebra", "O'qish", "Texnologiya", "Tarbiya"],
+            4: ["Geografiya", "Geometriya", "Biologiya", "Musiqa", "Informatika"],
+            5: ["Algebra", "Ona tili", "Ingliz tili", "Tarix", "Jismoniy tarbiya"],
+            6: ["Ona tili", "Geometriya", "Informatika", "O'qish", "Biologiya"]
+        },
+        7: { // 7-sinf
+            1: ["Ona tili", "Algebra", "Ingliz tili", "Fizika", "Tarix"],
+            2: ["Geometriya", "Biologiya", "Jismoniy tarbiya", "Kimyo", "Ona tili"],
+            3: ["Ingliz tili", "Algebra", "Adabiyot", "Texnologiya", "Tarbiya"],
+            4: ["Fizika", "Geometriya", "Biologiya", "Musiqa", "Informatika"],
+            5: ["Algebra", "Ona tili", "Ingliz tili", "Kimyo", "Jismoniy tarbiya"],
+            6: ["Adabiyot", "Geometriya", "Informatika", "Fizika", "Tarix"]
+        },
+        8: { // 8-sinf
+            1: ["Ona tili", "Algebra", "Ingliz tili", "Fizika", "Tarix"],
+            2: ["Geometriya", "Biologiya", "Jismoniy tarbiya", "Kimyo", "Informatika"],
+            3: ["Ingliz tili", "Algebra", "Adabiyot", "Texnologiya", "Tarbiya"],
+            4: ["Fizika", "Geometriya", "Biologiya", "Ona tili", "Informatika"],
+            5: ["Algebra", "Kimyo", "Ingliz tili", "Geografiya", "Jismoniy tarbiya"],
+            6: ["Adabiyot", "Geometriya", "Informatika", "Fizika", "Tarix"]
+        },
+        9: { // 9-sinf
+            1: ["Ona tili", "Algebra", "Ingliz tili", "Fizika", "Kimyo"],
+            2: ["Geometriya", "Biologiya", "Jismoniy tarbiya", "Informatika", "Tarix"],
+            3: ["Ingliz tili", "Algebra", "Adabiyot", "Geografiya", "Tarbiya"],
+            4: ["Fizika", "Geometriya", "Biologiya", "Ona tili", "Kimyo"],
+            5: ["Algebra", "Kimyo", "Ingliz tili", "Informatika", "Jismoniy tarbiya"],
+            6: ["Adabiyot", "Geometriya", "Fizika", "Biologiya", "Tarix"]
+        },
+        10: { // 10-sinf
+            1: ["Ona tili", "Algebra", "Ingliz tili", "Fizika", "Kimyo"],
+            2: ["Geometriya", "Biologiya", "Jismoniy tarbiya", "Informatika", "Tarix"],
+            3: ["Ingliz tili", "Algebra", "Adabiyot", "Geografiya", "Tarbiya"],
+            4: ["Fizika", "Geometriya", "Biologiya", "Ona tili", "Kimyo"],
+            5: ["Algebra", "Kimyo", "Ingliz tili", "Informatika", "Jismoniy tarbiya"],
+            6: ["Adabiyot", "Geometriya", "Fizika", "Biologiya", "Tarix"]
+        },
+        11: { // 11-sinf
+            1: ["Ona tili", "Algebra", "Ingliz tili", "Fizika", "Kimyo"],
+            2: ["Geometriya", "Biologiya", "Jismoniy tarbiya", "Informatika", "Tarix"],
+            3: ["Ingliz tili", "Algebra", "Adabiyot", "Geografiya", "Tarbiya"],
+            4: ["Fizika", "Geometriya", "Biologiya", "Ona tili", "Kimyo"],
+            5: ["Algebra", "Kimyo", "Ingliz tili", "Informatika", "Jismoniy tarbiya"],
+            6: ["Adabiyot", "Geometriya", "Fizika", "Biologiya", "Tarix"]
+        }
+    };
+
+    const lessons = scheduleData[cls] ? scheduleData[cls][currentDay] : [];
+    const times = ["8:00-8:45", "8:55-9:40", "9:50-10:35", "10:45-11:30", "11:40-12:25", "12:35-13:20"];
+    
+    let tableHTML = '';
+    
+    if (lessons && lessons.length > 0) {
+        lessons.forEach((lesson, index) => {
+            if (index < times.length) {
+                tableHTML += `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td>${times[index]}</td>
+                        <td>${lesson}</td>
+                    </tr>
+                `;
+            }
+        });
+    } else {
+        tableHTML = '<tr><td colspan="3">Dars jadvali mavjud emas</td></tr>';
+    }
+    
+    document.getElementById('scheduleBody').innerHTML = tableHTML;
+}
+
+// Check if user is already logged in
+window.onload = function() {
+    const saved = JSON.parse(localStorage.getItem("user"));
+    if (saved) {
+        currentUser = saved;
+        document.getElementById("home").style.display = "none";
+        document.getElementById("dashboard").style.display = "block";
+        document.getElementById("welcome").innerText = 
+            "Xush kelibsiz, " + saved.name + " (" + saved.class + "-sinf)";
+        showSchedule(saved.class);
+    }
+};
+</script>
+
+</body>
+</html>

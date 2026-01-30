@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Interaktiv Kutubxona Katalogi</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    /* Asosiy reset va shrift */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #1a2980, #26d0ce);
+      min-height: 100vh;
+      color: #222;
+      padding-bottom: 40px;
+    }
+
+    /* Header qismi */
+    .header {
+      background: rgba(255, 255, 255, 0.9);
+      padding: 20px 0;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    h1 {
+      color: #1a2980;
+      margin-bottom: 10px;
+      font-weight: 800;
+      text-align: center;
+      font-size: 2.5rem;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #555;
+      margin-bottom: 25px;
+    }
+
+    /* Qidiruv va filtrlash paneli */
+    .controls {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 15px;
+      padding: 20px;
+      margin-bottom: 30px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    .search-section {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    #search {
+      flex: 1;
+      min-width: 250px;
+      padding: 12px 20px;
+      font-size: 16px;
+      border-radius: 30px;
+      border: 2px solid #ddd;
+      outline: none;
+      transition: border-color 0.3s ease;
+    }
+
+    #search:focus {
+      border-color: #1a2980;
+    }
+
+    .filter-section {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .filter-group {
+      flex: 1;
+      min-width: 150px;
+    }
+
+    .filter-group label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: 600;
+      color: #333;
+    }
+
+    select {
+      width: 100%;
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: 2px solid #ddd;
+      background: white;
+      font-size: 15px;
+    }
+
+    .stats {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 15px;
+      color: #555;
+      font-weight: 600;
+    }
+
+    /* Kitoblar ro'yxati */
+    #book-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 25px;
+    }
+
+    /* Kitob kartasi */
+    .book-card {
+      background: #fff;
+      border-radius: 15px;
+      padding: 20px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+      transition: all 0.3s ease;
+      cursor: default;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      border-top: 5px solid #26d0ce;
+    }
+
+    .book-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+    }
+
+    .book-card.favorite {
+      border-top-color: #ff6b6b;
+    }
+
+    .book-status {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .status-available {
+      background: #d4edda;
+      color: #155724;
+    }
+
+    .status-borrowed {
+      background: #f8d7da;
+      color: #721c24;
+    }
+
+    .status-reading {
+      background: #fff3cd;
+      color: #856404;
+    }
+
+    .book-title {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: #1a2980;
+      margin-bottom: 10px;
+      padding-right: 80px;
+      line-height: 1.3;
+    }
+
+    .book-author {
+      font-size: 1rem;
+      color: #555;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    .book-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    .meta-item {
+      background: #f1f8ff;
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      color: #1a2980;
+    }
+
+    .book-description {
+      font-size: 0.95rem;
+      color: #444;
+      line-height: 1.5;
+      margin-bottom: 20px;
+      flex-grow: 1;
+    }
+
+    .book-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: auto;
+    }
+
+    .book-rating {
+      color: #ffc107;
+      font-size: 1rem;
+    }
+
+    .book-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .action-btn {
+      background: none;
+      border: none;
+      font-size: 1.2rem;
+      cursor: pointer;
+      color: #888;
+      transition: color 0.3s ease;
+    }
+
+    .action-btn:hover {
+      color: #1a2980;
+    }
+
+    .favorite-btn.active {
+      color: #ff6b6b;
+    }
+
+    /* Favoritlar soni */
+    .favorites-count {
+      background: #ff6b6b;
+      color: white;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-weight: 600;
+      margin-left: 10px;
+    }
+
+    /* Bo'sh natija */
+    .no-results {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 50px;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 15px;
+      font-size: 1.3rem;
+      color: #666;
+    }
+
+    /* Responsive dizayn */
+    @media (max-width: 768px) {
+      .search-section {
+        flex-direction: column;
+      }
+      
+      #search {
+        min-width: 100%;
+      }
+      
+      .filter-section {
+        flex-direction: column;
+      }
+      
+      #book-list {
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      }
+    }
+
+    @media (max-width: 480px) {
+      h1 {
+        font-size: 2rem;
+      }
+      
+      .book-card {
+        padding: 15px;
+      }
+      
+      .book-title {
+        font-size: 1.2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="container">
+      <h1><i class="fas fa-book-open"></i> Interaktiv Kutubxona Katalogi</h1>
+      <p class="subtitle">Kitoblar olamiga sarguzasht | 35+ asar | Sevimlilarni saqlang</p>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="controls">
+      <div class="search-section">
+        <input type="text" id="search" placeholder="Kitob nomi, muallif yoki tavsif bo'yicha qidiring..." />
+        <button id="reset-filters" class="action-btn" style="background: #f1f8ff; color: #1a2980; padding: 10px 20px; border-radius: 8px; font-weight: 600;">
+          <i class="fas fa-redo"></i> Filtrlarni tozalash
+        </button>
+      </div>
+      
+      <div class="filter-section">
+        <div class="filter-group">
+          <label for="genre-filter"><i class="fas fa-tags"></i> Janr bo'yicha filtrlash</label>
+          <select id="genre-filter">
+            <option value="">Barcha janrlar</option>
+            <!-- Janrlar skript orqali to'ldiriladi -->
+          </select>
+        </div>
+        
+        <div class="filter-group">
+          <label for="year-filter"><i class="fas fa-calendar-alt"></i> Nashr yili</label>
+          <select id="year-filter">
+            <option value="">Barcha yillar</option>
+            <option value="2020">2020 va undan keyin</option>
+            <option value="2010">2010-2019</option>
+            <option value="2000">2000-2009</option>
+            <option value="1990">1990-1999</option>
+            <option value="1980">1980 dan oldin</option>
+          </select>
+        </div>
+        
+        <div class="filter-group">
+          <label for="status-filter"><i class="fas fa-bookmark"></i> Holati</label>
+          <select id="status-filter">
+            <option value="">Barchasi</option>
+            <option value="available">Mavjud</option>
+            <option value="borrowed">Ijarada</option>
+            <option value="reading">O'qilmoqda</option>
+          </select>
+        </div>
+        
+        <div class="filter-group">
+          <label for="sort-by"><i class="fas fa-sort"></i> Tartiblash</label>
+          <select id="sort-by">
+            <option value="title">Nomi bo'yicha (A-Z)</option>
+            <option value="year">Yangi nashrlar</option>
+            <option value="rating">Reyting bo'yicha</option>
+            <option value="pages">Sahifalar soni</option>
+          </select>
+        </div>
+      </div>
+      
+      <div class="stats">
+        <div>Jami kitoblar: <span id="total-books">0</span></div>
+        <div>Ko'rsatilayotgan: <span id="showing-books">0</span></div>
+        <div>Sevimlilar: <span id="favorites-count" class="favorites-count">0</span></div>
+      </div>
+    </div>
+
+    <div id="book-list">
+      <!-- Kitoblar shu yerda ko'rsatiladi -->
+    </div>
+  </div>
+
+  <script>
+    // Kitoblar ma'lumotlari (35 ta kitob)
+    const books = [
+      {
+        id: 1,
+        title: "O‘tgan kunlar",
+        author: "Abdulla Qodiriy",
+        genre: "Badiiy roman",
+        year: 1925,
+        description: "O'zbek adabiyotining klassik asari bo'lib, o‘tmishdagi voqealarni hikoya qiladi. Asarda 19-asr oxiri va 20-asr boshlaridagi turmush tarzi, odatlar va qadriyatlar aks ettirilgan.",
+        pages: 320,
+        isbn: "978-9943-450-10-2",
+        rating: 4.8,
+        status: "available"
+      },
+      {
+        id: 2,
+        title: "Alkimyogar",
+        author: "Paulo Coelho",
+        genre: "Falsafiy roman",
+        year: 1988,
+        description: "Hayotning ma'nisi va o‘z orzularingga erishish haqida o‘gitlar beruvchi romandir. Barcha davrlarning eng ko'p sotilgan kitoblaridan biri.",
+        pages: 208,
+        isbn: "978-0062502179",
+        rating: 4.7,
+        status: "borrowed"
+      },
+      {
+        id: 3,
+        title: "Jinoyat va Jazo",
+        author: "Fyodor Dostoyevskiy",
+        genre: "Psixologik roman",
+        year: 1866,
+        description: "Inson ruhiyatining murakkabligi va jinoyat oqibatlari haqida mashhur asar. Dunyo adabiyotining eng buyuk romanlaridan biri.",
+        pages: 671,
+        isbn: "978-0140449136",
+        rating: 4.9,
+        status: "available"
+      },
+      {
+        id: 4,
+        title: "She'rlar to'plami",
+        author: "Xurshid Davron",
+        genre: "She'riyat",
+        year: 2001,
+        description: "Zamonaviy o‘zbek she'riyatining yorqin namunasidir. She'rlar insoniy his-tuyg'ular, tabiat va milliy qadriyatlar haqida.",
+        pages: 180,
+        isbn: "978-9943-450-45-4",
+        rating: 4.5,
+        status: "reading"
+      },
+      {
+        id: 5,
+        title: "Alifbe",
+        author: "Gulchehra Qodirova",
+        genre: "Ta'lim",
+        year: 2020,
+        description: "Boshlang'ich o'quvchilar uchun alifbe kitobi. Rangli rasmlar, qiziqarli topshiriqlar va o'quv materiallari bilan.",
+        pages: 96,
+        isbn: "978-9943-450-78-2",
+        rating: 4.6,
+        status: "available"
+      },
+      {
+        id: 6,
+        title: "Dunyo Tarixi",
+        author: "John Merriman",
+        genre: "Tarix",
+        year: 2018,
+        description: "Dunyodagi muhim tarixiy voqealar va davrlar haqida keng qamrovli kitob. Qadimgi tsivilizatsiyalardan hozirgi kungacha.",
+        pages: 1152,
+        isbn: "978-0393912593",
+        rating: 4.7,
+        status: "available"
+      },
+      {
+        id: 7,
+        title: "Boburnoma",
+        author: "Zahiriddin Muhammad Bobur",
+        genre: "Tarixiy",
+        year: 1529,
+        description: "Bobur shohning tarjimai holi va tarixiy yodnomasi. O'zbek adabiyotining nodir durdonalaridan biri.",
+        pages: 420,
+        isbn: "978-9943-450-12-6",
+        rating: 4.9,
+        status: "available"
+      },
+      {
+        id: 8,
+        title: "Sariq devni minib",
+        author: "Xudoyberdi To'xtaboyev",
+        genre: "Badiiy roman",
+        year: 1974,
+        description: "O'zbekiston qishloq hayotini aks ettiruvchi roman. Asarda sovet davri qishloq hayoti va inson qismatlari tasvirlangan.",
+        pages: 350,
+        isbn: "978-9943-450-25-6",
+        rating: 4.4,
+        status: "borrowed"
+      },
+      {
+        id: 9,
+        title: "Ufq",
+        author: "O'tkir Hoshimov",
+        genre: "Badiiy roman",
+        year: 1982,
+        description: "Zamonaviy shahar hayoti va yoshlar muammolari haqida roman. Kitob o'quvchilarni hayotiy qarorlar qabul qilishga undaydi.",
+        pages: 280,
+        isbn: "978-9943-450-30-0",
+        rating: 4.6,
+        status: "available"
+      },
+      {
+        id: 10,
+        title: "Ikki eshik orasi",
+        author: "Tog'ay Murod",
+        genre: "Badiiy roman",
+        year: 1994,
+        description: "Mustaqillik davri O'zbekistonida yashovchi yoshlar hayoti haqida roman. Asar yoshlarning orzulari, izlanishlari haqida.",
+        pages: 320,
+        isbn: "978-9943-450-40-9",
+        rating: 4.5,
+        status: "available"
+      },
+      {
+        id: 11,
+        title: "1984",
+        author: "George Orwell",
+        genre: "Distopik",
+        year: 1949,
+        description: "Jamiyatning totalitar tuzumi va shaxs erkinligi haqida distopik roman. Zamonaviy dunyoning eng muhim asarlaridan biri.",
+        pages: 328,
+        isbn: "978-0451524935",
+        rating: 4.8,
+        status: "borrowed"
+      },
+      {
+        id: 12,
+        title: "Uch kelin",
+        author: "Hamid Olimjon",
+        genre: "Hikoya",
+        year: 1937,
+        description: "O'zbek xalq og'zaki ijodiga asoslangan hikoyalar to'plami. Asarda ayollar taqdiri va jamiyatdagi o'rni yoritilgan.",
+        pages: 240,
+        isbn: "978-9943-450-15-7",
+        rating: 4.3,
+        status: "available"
+      },
+      {
+        id: 13,
+        title: "Hayotning manbai",
+        author: "Cho'lpon",
+        genre: "She'riyat",
+        year: 1936,
+        description: "XX asr boshlaridagi o'zbek she'riyatining yorqin namoyondasi. She'rlar milliy ruh, erkinlik va mehnat haqida.",
+        pages: 200,
+        isbn: "978-9943-450-20-1",
+        rating: 4.7,
+        status: "available"
+      },
+      {
+        id: 14,
+        title: "Sovg'a",
+        author: "O. Henry",
+        genre: "Hikoya",
+        year: 1905,
+        description: "Dunyoning turli mamlakatlaridan tanlangan eng yaxshi qisqa hikoyalar to'plami. Har bir hikoya hayotiy hikmat bilan to'ldirilgan.",
+        pages: 180,
+        isbn: "978-0143106157",
+        rating: 4.6,
+        status: "available"
+      },
+      {
+        id: 15,
+        title: "Fizika asoslari",
+        author: "Richard Feynman",
+        genre: "Ilmiy",
+        year: 1963,
+        description: "Fizikaning asosiy tamoyil va qonunlarini oddiy tilda tushuntiruvchi kitob. O'quvchilarga fizikani sevdirishga qaratilgan.",
+        pages: 1552,
+        isbn: "978-0465023820",
+        rating: 4.9,
+        status: "reading"
+      },
+      {
+        id: 16,
+        title: "Kichkina shahzoda",
+        author: "Antoine de Saint-Exupéry",
+        genre: "Falsafiy ertak",
+        year: 1943,
+        description: "Bolalar uchun yozilgan, lekin kattalar ham o'qishi kerak bo'lgan kitob. Hayotning mazmuni va insoniy munosabatlar haqida.",
+        pages: 96,
+        isbn: "978-0156012195",
+        rating: 4.8,
+        status: "available"
+      },
+      {
+        id: 17,
+        title: "Savod o'rgatish metodikasi",
+        author: "Abdulla Avloniy",
+        genre: "Pedagogika",
+        year: 1918,
+        description: "Jadidchilik harakatining yetakchi namoyandasi tomonidan yozilgan pedagogik asar. Savod o'rgatishning samarali usullari haqida.",
+        pages: 160,
+        isbn: "978-9943-450-08-9",
+        rating: 4.4,
+        status: "available"
+      },
+      {
+        id: 18,
+        title: "Harry Potter va hikmatlar toshi",
+        author: "J.K. Rowling",
+        genre: "Fantastika",
+        year: 1997,
+        description: "Dunyo bo'ylab mashhur bo'lgan fantastik seriyaning birinchi kitobi. Sehrgarlik maktabida o'qiyotgan yosh sehrgarning sarguzashtlari.",
+        pages: 309,
+        isbn: "978-0747532743",
+        rating: 4.9,
+        status: "borrowed"
+      },
+      {
+        id: 19,
+        title: "Mumtoz she'riyat antologiyasi",
+        author: "Navoiy, Fuzuliy, Bedil",
+        genre: "She'riyat",
+        year: 2005,
+        description: "Sharq mumtoz she'riyatining buyuk namoyandalarining asarlaridan tanlangan she'rlar to'plami.",
+        pages: 480,
+        isbn: "978-9943-450-50-8",
+        rating: 4.8,
+        status: "available"
+      },
+      {
+        id: 20,
+        title: "Iqbolning ko'zlari",
+        author: "Abdulhamid Cho'lpon",
+        genre: "Badiiy roman",
+        year: 1936,
+        description: "Jadidchilik harakati davrida yashovchi yoshlar hayoti haqida roman. Asar milliy uyg'onish davri ruhini aks ettiradi.",
+        pages: 300,
+        isbn: "978-9943-450-22-5",
+        rating: 4.5,
+        status: "reading"
+      },
+      {
+        id: 21,
+        title: "Qora mol",
+        author: "Maqsud Shayxzoda",
+        genre: "Drama",
+        year: 1950,
+        description: "O'zbek drama san'atining yorqin namunasi. Asarda jamiyatdagi ziddiyatlar va insoniy munosabatlar yoritilgan.",
+        pages: 150,
+        isbn: "978-9943-450-28-7",
+        rating: 4.3,
+        status: "available"
+      },
+      {
+        id: 22,
+        title: "O'zbekiston tarixi",
+        author: "Ahmadali Asqarov",
+        genre: "Tarix",
+        year: 2019,
+        description: "Qadimgi davrlardan hozirgi kungacha bo'lgan O'zbekiston tarixini qamrab olgan asar. Ilmiy, ammo har qanday o'quvchi uchun tushunarli.",
+        pages: 600,
+        isbn: "978-9943-450-85-0",
+        rating: 4.7,
+        status: "available"
+      },
+      {
+        id: 23,
+        title: "Qasos",
+        author: "Alexandre Dumas",
+        genre: "Sarguzasht",
+        year: 1844,
+        description: "Dunyoning eng mashhur sarguzasht romanlaridan biri. Asarda insoniyatning ezgulik va yovuzlik kurashi tasvirlangan.",
+        pages: 1276,
+        isbn: "978-0140449266",
+        rating: 4.8,
+        status: "available"
+      },
+      {
+        id: 24,
+        title: "Daftar hoshiyasidagi bitiklar",
+        author: "Erkin Vohidov",
+        genre: "She'riyat",
+        year: 1979,
+        description: "Zamonaviy o'zbek she'riyatining yirik namoyandasining she'rlar to'plami. She'rlar hayot, sevgi, vatan haqida.",
+        pages: 220,
+        isbn: "978-9943-450-35-5",
+        rating: 4.6,
+        status: "available"
+      },
+      {
+        id: 25,
+        title: "Uyqu oldidan ertaklar",
+        author: "Hans Christian Andersen",
+        genre: "Ertak",
+        year: 1835,
+        description: "Dunyo xalqlarining eng chiroyli va o'gitli ertaklari to'plami. Har bir ertak o'quvchiga yangi hikmat o'rgatadi.",
+        pages: 240,
+        isbn: "978-0141321623",
+        rating: 4.7,
+        status: "borrowed"
+      },
+      {
+        id: 26,
+        title: "Biologiya: Hayot haqidagi ilmiy asoslar",
+        author: "Neil A. Campbell",
+        genre: "Ilmiy",
+        year: 1987,
+        description: "Biologiyaning asosiy tushuncha va tamoyillarini o'rgatuvchi kitob. O'quvchilarga hayotning murakkabligini tushunishga yordam beradi.",
+        pages: 1464,
+        isbn: "978-0321775658",
+        rating: 4.8,
+        status: "available"
+      },
+      {
+        id: 27,
+        title: "Navoiy haqida eslatmalar",
+        author: "Mirmuhsin",
+        genre: "Biografik",
+        year: 1991,
+        description: "Buyuk o'zbek shoiri Alisher Navoiy hayoti va ijodi haqida qisqacha ma'lumotnoma. Navoiy merosini o'rganishga kirishish uchun yaxshi boshlanish.",
+        pages: 180,
+        isbn: "978-9943-450-18-8",
+        rating: 4.4,
+        status: "available"
+      },
+      {
+        id: 28,
+        title: "Hayotning qisqa tarixi",
+        author: "Stephen Hawking",
+        genre: "Ilmiy",
+        year: 1988,
+        description: "Koinotning kelib chiqishi, qora tuynuklar va vaqtning tabiati haqida murakkab tushunchalarni oddiy tilda tushuntiruvchi kitob.",
+        pages: 256,
+        isbn: "978-0553380163",
+        rating: 4.8,
+        status: "reading"
+      },
+      {
+        id: 29,
+        title: "O'zbek tilining izohli lug'ati",
+        author: "O'zbekiston Fanlar Akademiyasi",
+        genre: "Lug'at",
+        year: 2021,
+        description: "O'zbek tilining eng keng qamrovli izohli lug'ati. 80,000 dan ortiq so'z va iboralar tushuntirilgan.",
+        pages: 1200,
+        isbn: "978-9943-450-90-4",
+        rating: 4.9,
+        status: "available"
+      },
+      {
+        id: 30,
+        title: "Dunyoning yetti mo'jizasi",
+        author: "Peter A. Clayton",
+        genre: "Tarix",
+        year: 2015,
+        description: "Qadimgi dunyoning yetti mo'jizasi haqida batafsil ma'lumot. Har bir mo'jiza tarixi, qurilishi va yo'qolishi haqida.",
+        pages: 320,
+        isbn: "978-0500293758",
+        rating: 4.5,
+        status: "available"
+      },
+      {
+        id: 31,
+        title: "Kimyoning asoslari",
+        author: "Linus Pauling",
+        genre: "Ilmiy",
+        year: 1954,
+        description: "Kimyo fanining asosiy tamoyillarini o'rgatuvchi klassik asar. Nobel mukofoti laureati tomonidan yozilgan.",
+        pages: 680,
+        isbn: "978-0486656229",
+        rating: 4.7,
+        status: "available"
+      },
+      {
+        id: 32,
+        title: "Ibn Sino va tibbiyot",
+        author: "Lutz Richter-Bernburg",
+        genre: "Tibbiyot tarixi",
+        year: 2003,
+        description: "Buyuk olim Ibn Sinoning tibbiyotga qo'shgan hissasi va uning \"Tib qonunlari\" asari haqida.",
+        pages: 280,
+        isbn: "978-9943-450-60-7",
+        rating: 4.6,
+        status: "available"
+      },
+      {
+        id: 33,
+        title: "Dunyoning barcha mamlakatlari",
+        author: "National Geographic",
+        genre: "Geografiya",
+        year: 2019,
+        description: "Dunyodagi barcha mamlakatlar haqida to'liq ma'lumot. Har bir mamlakatning geografiyasi, madaniyati, iqtisodiyoti haqida.",
+        pages: 520,
+        isbn: "978-1426215584",
+        rating: 4.8,
+        status: "borrowed"
+      },
+      {
+        id: 34,
+        title: "Robototexnika asoslari",
+        author: "John J. Craig",
+        genre: "Texnika",
+        year: 2005,
+        description: "Robototexnika va sun'iy intellektning asosiy tamoyillari haqida. O'quvchilarni kelajak texnologiyalariga tayyorlash.",
+        pages: 408,
+        isbn: "978-0201543612",
+        rating: 4.5,
+        status: "available"
+      },
+      {
+        id: 35,
+        title: "O'zbekiston geografiyasi",
+        author: "Bahrom Boqiyev",
+        genre: "Geografiya",
+        year: 2018,
+        description: "O'zbekistonning tabiiy geografiyasi, iqlimi, landshaftlari va resurslari haqida to'liq ma'lumotnoma.",
+        pages: 380,
+        isbn: "978-9943-450-80-5",
+        rating: 4.6,
+        status: "available"
+      }
+    ];
+
+    // DOM elementlari
+    const bookList = document.getElementById('book-list');
+    const searchInput = document.getElementById('search');
+    const genreFilter = document.getElementById('genre-filter');
+    const yearFilter = document.getElementById('year-filter');
+    const statusFilter = document.getElementById('status-filter');
+    const sortBy = document.getElementById('sort-by');
+    const resetFiltersBtn = document.getElementById('reset-filters');
+    const totalBooksElement = document.getElementById('total-books');
+    const showingBooksElement = document.getElementById('showing-books');
+    const favoritesCountElement = document.getElementById('favorites-count');
+
+    // Favoritlar va filtrlar holati
+    let favorites = JSON.parse(localStorage.getItem('libraryFavorites')) || [];
+    let currentFilters = {
+      search: '',
+      genre: '',
+      year: '',
+      status: '',
+      sort: 'title'
+    };
+
+    // Dastlabki yuklash - skriptning oxirida chaqiramiz
+    // DOM elementlari mavjud bo'lgandan keyin ishlaydi
+    function initializeApp() {
+      // Umumiy kitoblar sonini ko'rsatish
+      totalBooksElement.textContent = books.length;
+      
+      // Janrlar filtri uchun opsiyalarni to'ldirish
+      populateGenreFilter();
+      
+      // Favoritlar sonini yangilash
+      updateFavoritesCount();
+      
+      // Kitoblarni ko'rsatish (barcha kitoblar)
+      applyFilters();
+      
+      // Event listener'lar
+      setupEventListeners();
+    }
+
+    // Janrlar filtri uchun opsiyalarni to'ldirish
+    function populateGenreFilter() {
+      const genres = [...new Set(books.map(book => book.genre))].sort();
+      
+      genres.forEach(genre => {
+        const option = document.createElement('option');
+        option.value = genre;
+        option.textContent = genre;
+        genreFilter.appendChild(option);
+      });
+    }
+
+    // Event listener'larni sozlash
+    function setupEventListeners() {
+      // Qidiruv
+      searchInput.addEventListener('input', () => {
+        currentFilters.search = searchInput.value.toLowerCase().trim();
+        applyFilters();
+      });
+
+      // Filtrlar
+      genreFilter.addEventListener('change', () => {
+        currentFilters.genre = genreFilter.value;
+        applyFilters();
+      });
+
+      yearFilter.addEventListener('change', () => {
+        currentFilters.year = yearFilter.value;
+        applyFilters();
+      });
+
+      statusFilter.addEventListener('change', () => {
+        currentFilters.status = statusFilter.value;
+        applyFilters();
+      });
+
+      sortBy.addEventListener('change', () => {
+        currentFilters.sort = sortBy.value;
+        applyFilters();
+      });
+
+      // Filtrlarni tozalash
+      resetFiltersBtn.addEventListener('click', resetFilters);
+    }
+
+    // Filtrlarni qo'llash
+    function applyFilters() {
+      let filteredBooks = [...books];
+
+      // Qidiruv bo'yicha filtrlash
+      if (currentFilters.search) {
+        filteredBooks = filteredBooks.filter(book =>
+          book.title.toLowerCase().includes(currentFilters.search) ||
+          book.author.toLowerCase().includes(currentFilters.search) ||
+          book.description.toLowerCase().includes(currentFilters.search) ||
+          book.genre.toLowerCase().includes(currentFilters.search)
+        );
+      }
+
+      // Janr bo'yicha filtrlash
+      if (currentFilters.genre) {
+        filteredBooks = filteredBooks.filter(book => book.genre === currentFilters.genre);
+      }
+
+      // Yil bo'yicha filtrlash
+      if (currentFilters.year) {
+        const yearValue = parseInt(currentFilters.year);
+        if (!isNaN(yearValue)) {
+          filteredBooks = filteredBooks.filter(book => {
+            if (yearValue === 2020) return book.year >= 2020;
+            if (yearValue === 2010) return book.year >= 2010 && book.year <= 2019;
+            if (yearValue === 2000) return book.year >= 2000 && book.year <= 2009;
+            if (yearValue === 1990) return book.year >= 1990 && book.year <= 1999;
+            if (yearValue === 1980) return book.year < 1990;
+            return true;
+          });
+        }
+      }
+
+      // Holat bo'yicha filtrlash
+      if (currentFilters.status) {
+        filteredBooks = filteredBooks.filter(book => book.status === currentFilters.status);
+      }
+
+      // Tartiblash
+      filteredBooks.sort((a, b) => {
+        switch(currentFilters.sort) {
+          case 'title':
+            return a.title.localeCompare(b.title);
+          case 'year':
+            return b.year - a.year;
+          case 'rating':
+            return b.rating - a.rating;
+          case 'pages':
+            return b.pages - a.pages;
+          default:
+            return 0;
+        }
+      });
+
+      // Ko'rsatilayotgan kitoblar sonini yangilash
+      showingBooksElement.textContent = filteredBooks.length;
+      
+      // Kitoblarni ko'rsatish
+      displayBooks(filteredBooks);
+    }
+
+    // Filtrlarni tozalash
+    function resetFilters() {
+      searchInput.value = '';
+      genreFilter.value = '';
+      yearFilter.value = '';
+      statusFilter.value = '';
+      sortBy.value = 'title';
+      
+      currentFilters = {
+        search: '',
+        genre: '',
+        year: '',
+        status: '',
+        sort: 'title'
+      };
+      
+      applyFilters();
+    }
+
+    // Kitobni favoritga qo'shish/olib tashlash
+    function toggleFavorite(bookId) {
+      const index = favorites.indexOf(bookId);
+      if (index === -1) {
+        favorites.push(bookId);
+      } else {
+        favorites.splice(index, 1);
+      }
+      
+      // Saqlash
+      localStorage.setItem('libraryFavorites', JSON.stringify(favorites));
+      
+      // Favoritlar sonini yangilash
+      updateFavoritesCount();
+      
+      // Favorit tugmasini yangilash
+      updateFavoriteButtons();
+      
+      // Kitob kartasiga favorit klassini qo'shish/olib tashlash
+      const bookCard = document.querySelector(`.book-card[data-id="${bookId}"]`);
+      if (bookCard) {
+        if (favorites.includes(bookId)) {
+          bookCard.classList.add('favorite');
+        } else {
+          bookCard.classList.remove('favorite');
+        }
+      }
+    }
+
+    // Favoritlar sonini yangilash
+    function updateFavoritesCount() {
+      favoritesCountElement.textContent = favorites.length;
+    }
+
+    // Favorit tugmalarini yangilash
+    function updateFavoriteButtons() {
+      document.querySelectorAll('.favorite-btn').forEach(btn => {
+        const bookId = parseInt(btn.dataset.id);
+        if (favorites.includes(bookId)) {
+          btn.classList.add('active');
+          btn.innerHTML = '<i class="fas fa-heart"></i>';
+        } else {
+          btn.classList.remove('active');
+          btn.innerHTML = '<i class="far fa-heart"></i>';
+        }
+      });
+    }
+
+    // Kitob holatini rang bilan ko'rsatish
+    function getStatusText(status) {
+      const statusMap = {
+        'available': 'Mavjud',
+        'borrowed': 'Ijarada',
+        'reading': 'O\'qilmoqda'
+      };
+      return statusMap[status] || status;
+    }
+
+    // Kitoblarni ko'rsatish funksiyasi
+    function displayBooks(list) {
+      bookList.innerHTML = '';
+
+      if (list.length === 0) {
+        bookList.innerHTML = `
+          <div class="no-results">
+            <i class="fas fa-book-open" style="font-size: 3rem; margin-bottom: 20px; color: #ccc;"></i>
+            <h3>Kitob topilmadi</h3>
+            <p>Qidiruvga mos keladigan kitoblar yo'q. Boshqa kalit so'zlar bilan qidiring yoki filtrlarni o'zgartiring.</p>
+          </div>
+        `;
+        return;
+      }
+
+      list.forEach(book => {
+        const bookCard = document.createElement('div');
+        bookCard.className = `book-card ${favorites.includes(book.id) ? 'favorite' : ''}`;
+        bookCard.dataset.id = book.id;
+
+        // Reyting yulduzchalarini yaratish
+        const ratingStars = Array(5).fill(0).map((_, i) => {
+          if (i < Math.floor(book.rating)) {
+            return '<i class="fas fa-star"></i>';
+          } else if (i < book.rating) {
+            return '<i class="fas fa-star-half-alt"></i>';
+          } else {
+            return '<i class="far fa-star"></i>';
+          }
+        }).join('');
+
+        bookCard.innerHTML = `
+          <div class="book-status status-${book.status}">${getStatusText(book.status)}</div>
+          <div class="book-title">${book.title}</div>
+          <div class="book-author"><i class="fas fa-user-pen"></i> ${book.author}</div>
+          <div class="book-meta">
+            <span class="meta-item"><i class="fas fa-tag"></i> ${book.genre}</span>
+            <span class="meta-item"><i class="fas fa-calendar"></i> ${book.year}</span>
+            <span class="meta-item"><i class="fas fa-file"></i> ${book.pages} bet</span>
+          </div>
+          <p class="book-description">${book.description}</p>
+          <div class="book-footer">
+            <div class="book-rating">
+              ${ratingStars} <span style="color: #666; margin-left: 5px;">${book.rating}</span>
+            </div>
+            <div class="book-actions">
+              <button class="action-btn favorite-btn ${favorites.includes(book.id) ? 'active' : ''}" data-id="${book.id}">
+                ${favorites.includes(book.id) ? '<i class="fas fa-heart"></i>' : '<i class="far fa-heart"></i>'}
+              </button>
+              <button class="action-btn info-btn" data-id="${book.id}" title="Ko'proq ma'lumot">
+                <i class="fas fa-info-circle"></i>
+              </button>
+            </div>
+          </div>
+        `;
+
+        bookList.appendChild(bookCard);
+      });
+
+      // Event listener'lar qo'shish
+      document.querySelectorAll('.favorite-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const bookId = parseInt(btn.dataset.id);
+          toggleFavorite(bookId);
+        });
+      });
+
+      document.querySelectorAll('.info-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const bookId = parseInt(btn.dataset.id);
+          showBookDetails(bookId);
+        });
+      });
+    }
+
+    // Kitob tafsilotlarini ko'rsatish
+    function showBookDetails(bookId) {
+      const book = books.find(b => b.id === bookId);
+      if (!book) return;
+
+      const detailsHtml = `
+        <div style="background: white; padding: 25px; border-radius: 15px; max-width: 500px; margin: auto;">
+          <h3 style="color: #1a2980; margin-bottom: 15px;">${book.title}</h3>
+          <p><strong>Muallif:</strong> ${book.author}</p>
+          <p><strong>Janr:</strong> ${book.genre}</p>
+          <p><strong>Nashr yili:</strong> ${book.year}</p>
+          <p><strong>Sahifalar soni:</strong> ${book.pages}</p>
+          <p><strong>ISBN:</strong> ${book.isbn}</p>
+          <p><strong>Reyting:</strong> ${book.rating}/5</p>
+          <p><strong>Holati:</strong> <span class="status-${book.status}">${getStatusText(book.status)}</span></p>
+          <hr style="margin: 15px 0;">
+          <p><strong>Tavsif:</strong><br>${book.description}</p>
+          <button onclick="this.parentElement.parentElement.style.display='none'" style="margin-top: 20px; padding: 10px 20px; background: #1a2980; color: white; border: none; border-radius: 8px; cursor: pointer;">
+            Yopish
+          </button>
+        </div>
+      `;
+
+      // Modal yaratish
+      const modal = document.createElement('div');
+      modal.style.position = 'fixed';
+      modal.style.top = '0';
+      modal.style.left = '0';
+      modal.style.width = '100%';
+      modal.style.height = '100%';
+      modal.style.backgroundColor = 'rgba(0,0,0,0.5)';
+      modal.style.display = 'flex';
+      modal.style.alignItems = 'center';
+      modal.style.justifyContent = 'center';
+      modal.style.zIndex = '1000';
+      modal.innerHTML = detailsHtml;
+
+      // Modalni yopish
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+          document.body.removeChild(modal);
+        }
+      });
+
+      document.body.appendChild(modal);
+    }
+
+    // Sayt yuklanganda dasturni ishga tushirish
+    document.addEventListener('DOMContentLoaded', initializeApp);
+  </script>
+</body>
+</html>

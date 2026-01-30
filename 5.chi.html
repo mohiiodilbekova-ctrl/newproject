@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>O'quvchilar Reytingini Baholash Tizimi</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            color: white;
+            padding: 30px 0;
+            text-align: center;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+        }
+        
+        @media (max-width: 900px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .form-section, .results-section {
+            background-color: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+        
+        .section-title {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #3498db;
+            font-size: 1.5rem;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: border 0.3s;
+        }
+        
+        input:focus, select:focus {
+            border-color: #3498db;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+        }
+        
+        .score-inputs {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 10px;
+        }
+        
+        .score-inputs input {
+            text-align: center;
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+        
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background-color: #3498db;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+        
+        .btn-secondary {
+            background-color: #95a5a6;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #7f8c8d;
+        }
+        
+        .btn-success {
+            background-color: #27ae60;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background-color: #219653;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        
+        th {
+            background-color: #f8f9fa;
+            color: #2c3e50;
+            font-weight: 700;
+        }
+        
+        tr:hover {
+            background-color: #f9f9f9;
+        }
+        
+        .rating-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .rating-excellent {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        
+        .rating-good {
+            background-color: #d1ecf1;
+            color: #0c5460;
+        }
+        
+        .rating-average {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+        
+        .rating-poor {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        
+        .student-summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .summary-card {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+        }
+        
+        .summary-card h3 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+        
+        .summary-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #3498db;
+        }
+        
+        .summary-value.rating {
+            font-size: 1.8rem;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #7f8c8d;
+        }
+        
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: #bdc3c7;
+        }
+        
+        .student-count {
+            background-color: #3498db;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin-left: 5px;
+        }
+        
+        .actions-cell {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .action-btn {
+            padding: 5px 10px;
+            border-radius: 4px;
+            border: none;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+        
+        .edit-btn {
+            background-color: #f0f8ff;
+            color: #3498db;
+            border: 1px solid #3498db;
+        }
+        
+        .delete-btn {
+            background-color: #fff5f5;
+            color: #e74c3c;
+            border: 1px solid #e74c3c;
+        }
+        
+        .edit-btn:hover {
+            background-color: #3498db;
+            color: white;
+        }
+        
+        .delete-btn:hover {
+            background-color: #e74c3c;
+            color: white;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: #7f8c8d;
+            border-top: 1px solid #eee;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 5px;
+            color: white;
+            font-weight: 600;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            opacity: 0;
+            transform: translateY(-20px);
+            transition: all 0.3s;
+        }
+        
+        .notification.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .notification.success {
+            background-color: #27ae60;
+        }
+        
+        .notification.error {
+            background-color: #e74c3c;
+        }
+        
+        .notification.info {
+            background-color: #3498db;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-graduation-cap"></i> O'quvchilar Reytingini Baholash Tizimi</h1>
+            <p>O'quvchilarning akademik natijalarini baholash va reytinglarini hisoblash</p>
+        </header>
+        
+        <div class="main-content">
+            <div class="form-section">
+                <h2 class="section-title">O'quvchi Ma'lumotlari</h2>
+                <form id="studentForm">
+                    <div class="form-group">
+                        <label for="studentName">O'quvchi Ismi</label>
+                        <input type="text" id="studentName" placeholder="Ism va familiya" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="studentGroup">Guruh</label>
+                        <select id="studentGroup" required>
+                            <option value="">Guruhni tanlang</option>
+                            <option value="1-guruh">1-guruh</option>
+                            <option value="2-guruh">2-guruh</option>
+                            <option value="3-guruh">3-guruh</option>
+                            <option value="4-guruh">4-guruh</option>
+                            <option value="5-guruh">5-guruh</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Fanlar Bo'yicha Baholar (0-100)</label>
+                        <div class="score-inputs">
+                            <div>
+                                <label for="mathScore" style="font-size: 0.9rem;">Matematika</label>
+                                <input type="number" id="mathScore" min="0" max="100" placeholder="0-100" required>
+                            </div>
+                            <div>
+                                <label for="physicsScore" style="font-size: 0.9rem;">Fizika</label>
+                                <input type="number" id="physicsScore" min="0" max="100" placeholder="0-100" required>
+                            </div>
+                            <div>
+                                <label for="chemistryScore" style="font-size: 0.9rem;">Kimyo</label>
+                                <input type="number" id="chemistryScore" min="0" max="100" placeholder="0-100" required>
+                            </div>
+                            <div>
+                                <label for="languageScore" style="font-size: 0.9rem;">Ona tili</label>
+                                <input type="number" id="languageScore" min="0" max="100" placeholder="0-100" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="buttons">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-plus-circle"></i> O'quvchi Qo'shish
+                        </button>
+                        <button type="button" id="clearForm" class="btn btn-secondary">
+                            <i class="fas fa-broom"></i> Tozalash
+                        </button>
+                    </div>
+                </form>
+                
+                <div style="margin-top: 30px;">
+                    <h3 class="section-title">Baholash Mezonlari</h3>
+                    <ul style="padding-left: 20px; color: #555;">
+                        <li>90-100: A'lo (Excellent)</li>
+                        <li>75-89: Yaxshi (Good)</li>
+                        <li>60-74: Qoniqarli (Average)</li>
+                        <li>0-59: Qoniqarsiz (Poor)</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="results-section">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <h2 class="section-title">O'quvchilar Reytingi <span id="studentCount" class="student-count">0</span></h2>
+                    <button id="calculateRanking" class="btn btn-success">
+                        <i class="fas fa-calculator"></i> Reytingni Hisoblash
+                    </button>
+                </div>
+                
+                <div id="studentsTableContainer">
+                    <div class="empty-state" id="emptyState">
+                        <i class="fas fa-user-graduate"></i>
+                        <h3>Hozircha o'quvchilar mavjud emas</h3>
+                        <p>O'quvchi qo'shish uchun chapdagi formani to'ldiring</p>
+                    </div>
+                    
+                    <table id="studentsTable" style="display: none;">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Ism</th>
+                                <th>Guruh</th>
+                                <th>O'rtacha</th>
+                                <th>Reyting</th>
+                                <th>Holat</th>
+                                <th>Harakatlar</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentsTableBody">
+                            <!-- O'quvchilar ro'yxati JavaScript orqali to'ldiriladi -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="student-summary">
+                    <div class="summary-card">
+                        <h3>Jami O'quvchilar</h3>
+                        <div class="summary-value" id="totalStudents">0</div>
+                    </div>
+                    <div class="summary-card">
+                        <h3>O'rtacha Ball</h3>
+                        <div class="summary-value" id="averageScore">0</div>
+                    </div>
+                    <div class="summary-card">
+                        <h3>Eng Yuqori Reyting</h3>
+                        <div class="summary-value rating" id="topRating">A'lo</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>O'quvchilar Reytingini Baholash Tizimi &copy; 2023 | Barcha huquqlar himoyalangan</p>
+        </footer>
+        
+        <div id="notification" class="notification"></div>
+    </div>
+
+    <script>
+        // O'quvchilar ma'lumotlari
+        let students = [];
+        let editIndex = -1; // Tahrirlash rejimida bo'lsa, o'quvchi indeksi
+        
+        // DOM elementlari
+        const studentForm = document.getElementById('studentForm');
+        const studentsTable = document.getElementById('studentsTable');
+        const studentsTableBody = document.getElementById('studentsTableBody');
+        const emptyState = document.getElementById('emptyState');
+        const clearFormBtn = document.getElementById('clearForm');
+        const calculateRankingBtn = document.getElementById('calculateRanking');
+        const notification = document.getElementById('notification');
+        
+        // Statistik elementlar
+        const studentCount = document.getElementById('studentCount');
+        const totalStudents = document.getElementById('totalStudents');
+        const averageScore = document.getElementById('averageScore');
+        const topRating = document.getElementById('topRating');
+        
+        // Sahifa yuklanganda
+        document.addEventListener('DOMContentLoaded', function() {
+            // Mahalliy xotiradan ma'lumotlarni yuklash
+            loadStudentsFromStorage();
+            
+            // Formani yuborish hodisasi
+            studentForm.addEventListener('submit', handleFormSubmit);
+            
+            // Formani tozalash
+            clearFormBtn.addEventListener('click', clearForm);
+            
+            // Reytingni hisoblash
+            calculateRankingBtn.addEventListener('click', calculateRanking);
+            
+            // Dastlabki statistikani yangilash
+            updateStatistics();
+        });
+        
+        // Formani yuborishni boshqarish
+        function handleFormSubmit(e) {
+            e.preventDefault();
+            
+            // Forma ma'lumotlarini olish
+            const studentName = document.getElementById('studentName').value.trim();
+            const studentGroup = document.getElementById('studentGroup').value;
+            const mathScore = parseInt(document.getElementById('mathScore').value);
+            const physicsScore = parseInt(document.getElementById('physicsScore').value);
+            const chemistryScore = parseInt(document.getElementById('chemistryScore').value);
+            const languageScore = parseInt(document.getElementById('languageScore').value);
+            
+            // Baholarni tekshirish
+            if (mathScore < 0 || mathScore > 100 || 
+                physicsScore < 0 || physicsScore > 100 ||
+                chemistryScore < 0 || chemistryScore > 100 ||
+                languageScore < 0 || languageScore > 100) {
+                showNotification('Barcha baholar 0 dan 100 gacha bo\'lishi kerak!', 'error');
+                return;
+            }
+            
+            // O'rtacha bahoni hisoblash
+            const average = (mathScore + physicsScore + chemistryScore + languageScore) / 4;
+            
+            // Reytingni aniqlash
+            let rating = 'Qoniqarsiz';
+            let ratingClass = 'rating-poor';
+            
+            if (average >= 90) {
+                rating = 'A\'lo';
+                ratingClass = 'rating-excellent';
+            } else if (average >= 75) {
+                rating = 'Yaxshi';
+                ratingClass = 'rating-good';
+            } else if (average >= 60) {
+                rating = 'Qoniqarli';
+                ratingClass = 'rating-average';
+            }
+            
+            // Yangi o'quvchi obyekti
+            const student = {
+                name: studentName,
+                group: studentGroup,
+                scores: {
+                    math: mathScore,
+                    physics: physicsScore,
+                    chemistry: chemistryScore,
+                    language: languageScore
+                },
+                average: average,
+                rating: rating,
+                ratingClass: ratingClass,
+                rank: 0
+            };
+            
+            // Tahrirlash yoki qo'shish rejimi
+            if (editIndex >= 0) {
+                // Mavjud o'quvchini yangilash
+                students[editIndex] = student;
+                showNotification('O\'quvchi ma\'lumotlari yangilandi!', 'success');
+                editIndex = -1;
+            } else {
+                // Yangi o'quvchi qo'shish
+                students.push(student);
+                showNotification('Yangi o\'quvchi muvaffaqiyatli qo\'shildi!', 'success');
+            }
+            
+            // Ma'lumotlarni yangilash
+            updateStudentsTable();
+            updateStatistics();
+            saveStudentsToStorage();
+            
+            // Formani tozalash
+            clearForm();
+        }
+        
+        // O'quvchilar jadvalini yangilash
+        function updateStudentsTable() {
+            if (students.length === 0) {
+                emptyState.style.display = 'block';
+                studentsTable.style.display = 'none';
+            } else {
+                emptyState.style.display = 'none';
+                studentsTable.style.display = 'table';
+                
+                // Jadval tarkibini tozalash
+                studentsTableBody.innerHTML = '';
+                
+                // O'quvchilarni jadvalga qo'shish
+                students.forEach((student, index) => {
+                    const row = document.createElement('tr');
+                    
+                    row.innerHTML = `
+                        <td>${index + 1}</td>
+                        <td>${student.name}</td>
+                        <td>${student.group}</td>
+                        <td>${student.average.toFixed(1)}</td>
+                        <td><span class="rating-badge ${student.ratingClass}">${student.rating}</span></td>
+                        <td>${student.rank > 0 ? student.rank + '-o\'rin' : 'Hisoblanmagan'}</td>
+                        <td class="actions-cell">
+                            <button class="action-btn edit-btn" onclick="editStudent(${index})">
+                                <i class="fas fa-edit"></i> Tahrirlash
+                            </button>
+                            <button class="action-btn delete-btn" onclick="deleteStudent(${index})">
+                                <i class="fas fa-trash"></i> O'chirish
+                            </button>
+                        </td>
+                    `;
+                    
+                    studentsTableBody.appendChild(row);
+                });
+            }
+            
+            // O'quvchilar sonini yangilash
+            studentCount.textContent = students.length;
+        }
+        
+        // O'quvchini tahrirlash
+        function editStudent(index) {
+            const student = students[index];
+            
+            // Formani o'quvchi ma'lumotlari bilan to'ldirish
+            document.getElementById('studentName').value = student.name;
+            document.getElementById('studentGroup').value = student.group;
+            document.getElementById('mathScore').value = student.scores.math;
+            document.getElementById('physicsScore').value = student.scores.physics;
+            document.getElementById('chemistryScore').value = student.scores.chemistry;
+            document.getElementById('languageScore').value = student.scores.language;
+            
+            // Tahrirlash rejimiga o'tish
+            editIndex = index;
+            
+            // Tugmani yangilash
+            const submitBtn = studentForm.querySelector('button[type="submit"]');
+            submitBtn.innerHTML = '<i class="fas fa-save"></i> Yangilash';
+            submitBtn.classList.remove('btn-primary');
+            submitBtn.classList.add('btn-success');
+            
+            // Bildirishnoma
+            showNotification(`"${student.name}" ma'lumotlarini tahrirlash rejimi`, 'info');
+        }
+        
+        // O'quvchini o'chirish
+        function deleteStudent(index) {
+            if (confirm(`"${students[index].name}" ni rostdan ham o'chirmoqchimisiz?`)) {
+                const deletedStudent = students.splice(index, 1)[0];
+                updateStudentsTable();
+                updateStatistics();
+                saveStudentsToStorage();
+                showNotification(`"${deletedStudent.name}" o'chirildi`, 'success');
+            }
+        }
+        
+        // Reytingni hisoblash (o'rtacha ball bo'yicha tartiblash)
+        function calculateRanking() {
+            if (students.length === 0) {
+                showNotification('Reytingni hisoblash uchun o\'quvchilar mavjud emas!', 'error');
+                return;
+            }
+            
+            // O'quvchilarni o'rtacha ball bo'yicha tartiblash (kamayish tartibida)
+            students.sort((a, b) => b.average - a.average);
+            
+            // Reyting raqamlarini belgilash
+            students.forEach((student, index) => {
+                student.rank = index + 1;
+            });
+            
+            // Jadvalni yangilash
+            updateStudentsTable();
+            updateStatistics();
+            saveStudentsToStorage();
+            
+            showNotification('O\'quvchilar reytingi hisoblandi!', 'success');
+        }
+        
+        // Statistikani yangilash
+        function updateStatistics() {
+            totalStudents.textContent = students.length;
+            
+            if (students.length > 0) {
+                // Umumiy o'rtacha ball
+                const totalAverage = students.reduce((sum, student) => sum + student.average, 0);
+                const avgScore = totalAverage / students.length;
+                averageScore.textContent = avgScore.toFixed(1);
+                
+                // Eng yuqori reyting
+                const topStudent = students.reduce((prev, current) => 
+                    (prev.average > current.average) ? prev : current
+                );
+                topRating.textContent = topStudent.rating;
+                topRating.className = 'summary-value rating ' + topStudent.ratingClass;
+            } else {
+                averageScore.textContent = '0';
+                topRating.textContent = 'A\'lo';
+                topRating.className = 'summary-value rating rating-excellent';
+            }
+        }
+        
+        // Formani tozalash
+        function clearForm() {
+            studentForm.reset();
+            
+            // Tahrirlash rejimidan chiqish
+            editIndex = -1;
+            
+            // Tugmani asl holatiga qaytarish
+            const submitBtn = studentForm.querySelector('button[type="submit"]');
+            submitBtn.innerHTML = '<i class="fas fa-plus-circle"></i> O\'quvchi Qo\'shish';
+            submitBtn.classList.remove('btn-success');
+            submitBtn.classList.add('btn-primary');
+            
+            showNotification('Forma tozalandi', 'info');
+        }
+        
+        // Bildirishnoma ko'rsatish
+        function showNotification(message, type = 'info') {
+            notification.textContent = message;
+            notification.className = `notification ${type} show`;
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+        
+        // Ma'lumotlarni mahalliy xotiraga saqlash
+        function saveStudentsToStorage() {
+            localStorage.setItem('studentRatingSystem', JSON.stringify(students));
+        }
+        
+        // Ma'lumotlarni mahalliy xotiradan yuklash
+        function loadStudentsFromStorage() {
+            const savedStudents = localStorage.getItem('studentRatingSystem');
+            
+            if (savedStudents) {
+                students = JSON.parse(savedStudents);
+                updateStudentsTable();
+            }
+        }
+    </script>
+</body>
+</html>

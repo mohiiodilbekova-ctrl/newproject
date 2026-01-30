@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Maktab Oshxonasi - Interaktiv Menyu</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0; padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        :root {
+            --primary: #f76c6c;
+            --primary-light: #ff9b9b;
+            --secondary: #6c8ef7;
+            --secondary-light: #a8c6ff;
+            --accent: #f7b46c;
+            --accent-light: #ffd6a8;
+            --light: #ffe4e6;
+            --dark: #333;
+            --success: #4CAF50;
+            --shadow: rgba(0,0,0,0.15);
+        }
+
+        body {
+            background: linear-gradient(135deg, #a8edea, #fed6e3, #d8c3ff);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 30px 15px;
+            color: var(--dark);
+            background-size: 400% 400%;
+            animation: gradientBG 20s ease infinite;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            width: 100%;
+            max-width: 800px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            padding: 30px 25px;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 30px 30px;
+            animation: float 120s linear infinite;
+            z-index: 0;
+        }
+
+        @keyframes float {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+            z-index: 1;
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+            font-weight: 800;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            position: relative;
+            display: inline-block;
+        }
+
+        h1::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 10%;
+            width: 80%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            border-radius: 2px;
+        }
+
+        .date-info {
+            font-size: 1.1rem;
+            color: var(--dark);
+            background: var(--light);
+            padding: 8px 15px;
+            border-radius: 30px;
+            display: inline-block;
+            margin-top: 10px;
+            box-shadow: 0 4px 10px rgba(247, 108, 108, 0.2);
+            font-weight: 600;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            position: relative;
+            z-index: 1;
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            padding: 12px 25px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 6px 15px rgba(247, 108, 108, 0.4);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            background: var(--primary-light);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(247, 108, 108, 0.5);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: var(--secondary);
+            box-shadow: 0 6px 15px rgba(108, 142, 247, 0.4);
+        }
+
+        .btn-secondary:hover {
+            background: var(--secondary-light);
+            box-shadow: 0 10px 20px rgba(108, 142, 247, 0.5);
+        }
+
+        .btn-accent {
+            background: var(--accent);
+            box-shadow: 0 6px 15px rgba(247, 180, 108, 0.4);
+        }
+
+        .btn-accent:hover {
+            background: var(--accent-light);
+            box-shadow: 0 10px 20px rgba(247, 180, 108, 0.5);
+        }
+
+        .menu-container {
+            position: relative;
+            z-index: 1;
+        }
+
+        .menu-title {
+            font-size: 1.5rem;
+            color: var(--primary);
+            margin: 20px 0 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px dashed var(--primary-light);
+            font-weight: 700;
+        }
+
+        .menu-list {
+            list-style: none;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .menu-item {
+            background: white;
+            padding: 18px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border-left: 5px solid var(--primary);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .menu-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+            border-left: 5px solid var(--accent);
+        }
+
+        .menu-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .menu-item:hover::before {
+            transform: scaleX(1);
+        }
+
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .item-name {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--dark);
+        }
+
+        .item-price {
+            font-weight: 800;
+            font-size: 1.3rem;
+            color: var(--primary);
+        }
+
+        .item-description {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+
+        .item-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+        }
+
+        .item-calories {
+            color: var(--secondary);
+            font-weight: 600;
+        }
+
+        .item-rating {
+            color: #ffc107;
+        }
+
+        .day-menu {
+            margin-bottom: 30px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .order-summary {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            padding: 20px;
+            width: 300px;
+            z-index: 100;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.4s ease;
+            border-top: 5px solid var(--primary);
+        }
+
+        .order-summary.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .order-title {
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 1.2rem;
+        }
+
+        .order-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: #999;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .order-close:hover {
+            color: var(--primary);
+        }
+
+        .order-list {
+            list-style: none;
+            margin-bottom: 20px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px dashed #eee;
+        }
+
+        .order-total {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 800;
+            font-size: 1.3rem;
+            color: var(--primary);
+            padding-top: 15px;
+            border-top: 2px solid var(--light);
+        }
+
+        .empty-message {
+            text-align: center;
+            color: #999;
+            font-style: italic;
+            padding: 30px 20px;
+            background: #f9f9f9;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .notification {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            background: var(--success);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            z-index: 1000;
+            transform: translateX(400px);
+            transition: transform 0.5s ease;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .filter-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 8px 15px;
+            border-radius: 20px;
+            background: #f0f0f0;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .filter-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Modal for item details */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            padding: 30px;
+            position: relative;
+            animation: modalAppear 0.4s ease;
+        }
+
+        @keyframes modalAppear {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: #999;
+            cursor: pointer;
+        }
+
+        .modal-img {
+            width: 100%;
+            height: 200px;
+            background: #f5f5f5;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #ccc;
+            font-size: 3rem;
+        }
+
+        /* Responsive */
+        @media(max-width: 768px){
+            .container {
+                padding: 20px 15px;
+                max-width: 95%;
+            }
+
+            h1 {
+                font-size: 2.2rem;
+            }
+
+            .menu-list {
+                grid-template-columns: 1fr;
+            }
+
+            .order-summary {
+                position: fixed;
+                bottom: 0;
+                right: 0;
+                width: 100%;
+                border-radius: 15px 15px 0 0;
+            }
+
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-utensils"></i> Maktab Oshxonasi</h1>
+            <div class="date-info" id="currentDate"></div>
+        </div>
+
+        <div class="controls">
+            <button class="btn" id="toggleWeeklyBtn">
+                <i class="fas fa-calendar-alt"></i> Haftalik menyu
+            </button>
+            <button class="btn btn-secondary" id="orderBtn">
+                <i class="fas fa-shopping-cart"></i> Buyurtma (0)
+            </button>
+            <button class="btn btn-accent" id="randomBtn">
+                <i class="fas fa-random"></i> Tasodifiy taom
+            </button>
+        </div>
+
+        <div class="filter-container" id="filterContainer"></div>
+
+        <div class="menu-container">
+            <h2 class="menu-title" id="menuTitle">Bugungi menyu</h2>
+            <ul class="menu-list" id="todayMenu"></ul>
+            <div class="weekly-menu" id="weeklyMenu"></div>
+        </div>
+    </div>
+
+    <!-- Order Summary -->
+    <div class="order-summary" id="orderSummary">
+        <div class="order-header">
+            <div class="order-title">Buyurtmangiz</div>
+            <button class="order-close" id="closeOrderBtn">&times;</button>
+        </div>
+        <ul class="order-list" id="orderList">
+            <!-- Order items will be added here -->
+        </ul>
+        <div class="order-total">
+            <span>Jami:</span>
+            <span id="orderTotal">0 so'm</span>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div class="notification" id="notification">
+        <i class="fas fa-check-circle"></i>
+        <span id="notificationText">Buyurtma qo'shildi!</span>
+    </div>
+
+    <!-- Item Details Modal -->
+    <div class="modal" id="itemModal">
+        <div class="modal-content">
+            <button class="modal-close" id="modalCloseBtn">&times;</button>
+            <div class="modal-img">
+                <i class="fas fa-hamburger"></i>
+            </div>
+            <h2 id="modalItemName">Taom nomi</h2>
+            <div class="item-description" id="modalDescription">Taom tavsifi</div>
+            <div class="item-footer">
+                <div class="item-calories" id="modalCalories">250 kaloriya</div>
+                <div class="item-price" id="modalPrice">15 000 so'm</div>
+            </div>
+            <button class="btn" id="addToOrderBtn" style="margin-top: 20px; width: 100%;">
+                <i class="fas fa-cart-plus"></i> Buyurtma qo'shish
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // ======== JavaScript Boshlanishi =========
+
+        // Bugungi sana va haftaning kuni
+        const days = ['Yakshanba', 'Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba'];
+        const today = new Date();
+        const todayDayIndex = today.getDay();
+        const todayDayName = days[todayDayIndex];
+
+        // Joriy sana ko'rsatish
+        document.getElementById('currentDate').textContent = 
+            `${today.toLocaleDateString('uz-UZ', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}`;
+
+        // Maktab oshxonasi menyusi uchun ovqatlar ro'yxati (kengaytirilgan)
+        const weeklyMenu = {
+            "Dushanba": [
+                {
+                    name: "Coca‑Cola", 
+                    price: 7000,
+                    description: "Sovuq va tetiklatuvchi gazli ichimlik",
+                    calories: 140,
+                    category: "ichimlik",
+                    popular: true
+                },
+                {
+                    name: "Oreo", 
+                    price: 10000,
+                    description: "Shokoladli pechene bilan krem",
+                    calories: 220,
+                    category: "shirinlik",
+                    popular: true
+                },
+                {
+                    name: "Somsa", 
+                    price: 3000,
+                    description: "Xamirli, go'shtli va pishloqli somsa",
+                    calories: 320,
+                    category: "issiq",
+                    popular: true
+                }
+            ],
+            "Seshanba": [
+                {
+                    name: "Fanta", 
+                    price: 7000,
+                    description: "Apelsin ta'mlı gazli ichimlik",
+                    calories: 130,
+                    category: "ichimlik",
+                    popular: false
+                },
+                {
+                    name: "Choco Pie", 
+                    price: 14000,
+                    description: "Shokolad qobig'idagi biskvit va marshmallow",
+                    calories: 280,
+                    category: "shirinlik",
+                    popular: true
+                },
+                {
+                    name: "Go'shtli Perashka", 
+                    price: 3000,
+                    description: "Xamir ichidagi mazali go'sht",
+                    calories: 350,
+                    category: "issiq",
+                    popular: true
+                }
+            ],
+            "Chorshanba": [
+                {
+                    name: "Fuzetea", 
+                    price: 5000,
+                    description: "Shaftoli ta'mli choy",
+                    calories: 90,
+                    category: "ichimlik",
+                    popular: false
+                },
+                {
+                    name: "Mini kruassan", 
+                    price: 10000,
+                    description: "Kichik xamirli kruassan",
+                    calories: 180,
+                    category: "shirinlik",
+                    popular: false
+                },
+                {
+                    name: "Sho'rva", 
+                    price: 8000,
+                    description: "Issiq go'shtli sho'rva, sabzi va kartoshka bilan",
+                    calories: 240,
+                    category: "issiq",
+                    popular: true
+                }
+            ],
+            "Payshanba": [
+                {
+                    name: "Nescafé 3in1", 
+                    price: 5000,
+                    description: "Kofe, sut va shakar aralashmasi",
+                    calories: 70,
+                    category: "ichimlik",
+                    popular: true
+                },
+                {
+                    name: "Alpen Gold", 
+                    price: 12000,
+                    description: "Shokolad plitka, yong'oq bilan",
+                    calories: 210,
+                    category: "shirinlik",
+                    popular: false
+                },
+                {
+                    name: "Sasiskali Perashka", 
+                    price: 2500,
+                    description: "Xamir ichidagi sosiska",
+                    calories: 290,
+                    category: "issiq",
+                    popular: true
+                }
+            ],
+            "Juma": [
+                {
+                    name: "Choy", 
+                    price: 3000,
+                    description: "Issiq qora choy",
+                    calories: 5,
+                    category: "ichimlik",
+                    popular: true
+                },
+                {
+                    name: "Milka Choco Biscuit", 
+                    price: 14000,
+                    description: "Shokoladli biskvit",
+                    calories: 230,
+                    category: "shirinlik",
+                    popular: false
+                },
+                {
+                    name: "Hot dog", 
+                    price: 12000,
+                    description: "Sosiska, ketçup va gorchitsa bilan non ichida",
+                    calories: 310,
+                    category: "issiq",
+                    popular: true
+                }
+            ]
+        };
+
+        // Order management
+        let currentOrder = [];
+        let totalAmount = 0;
+
+        // Filter categories
+        const categories = ["barchasi", "ichimlik", "issiq", "shirinlik"];
+        let activeFilter = "barchasi";
+
+        // Initialize
+        function init() {
+            showTodayMenu();
+            createFilterButtons();
+            updateOrderButton();
+        }
+
+        // Bugungi kun uchun menyuni ko'rsatish
+        function showTodayMenu() {
+            const menuUl = document.getElementById('todayMenu');
+            const menuTitle = document.getElementById('menuTitle');
+            menuUl.innerHTML = "";
+            
+            menuTitle.textContent = `Bugungi menyu (${todayDayName})`;
+
+            // Menyuda faqat dushanba-juma kunlari chiqadi
+            if(["Dushanba", "Seshanba", "Chorshanba", "Payshanba", "Juma"].includes(todayDayName)){
+                const todayItems = weeklyMenu[todayDayName];
+                
+                if(todayItems && todayItems.length > 0) {
+                    todayItems.forEach((item, index) => {
+                        if(activeFilter === "barchasi" || item.category === activeFilter) {
+                            menuUl.appendChild(createMenuItem(item, todayDayName, index));
+                        }
+                    });
+                    
+                    if(menuUl.children.length === 0) {
+                        menuUl.innerHTML = `<div class="empty-message">Bugun "${activeFilter}" toifasida ovqatlar mavjud emas.</div>`;
+                    }
+                } else {
+                    menuUl.innerHTML = `<div class="empty-message">Bugun menyu tayyorlanmagan.</div>`;
+                }
+            } else {
+                menuUl.innerHTML = `<div class="empty-message">Bugun dam olish kuni, oshxona yopiq.</div>`;
+            }
+        }
+
+        // Haftalik menyuni ko'rsatish
+        function showWeeklyMenu() {
+            const weeklyDiv = document.getElementById('weeklyMenu');
+            const menuTitle = document.getElementById('menuTitle');
+            weeklyDiv.innerHTML = "";
+            
+            menuTitle.textContent = "Haftalik menyu";
+
+            for(let day in weeklyMenu){
+                const dayDiv = document.createElement('div');
+                dayDiv.className = "day-menu";
+
+                const h3 = document.createElement('h3');
+                h3.textContent = day;
+                dayDiv.appendChild(h3);
+
+                const ul = document.createElement('ul');
+                ul.className = "menu-list";
+
+                weeklyMenu[day].forEach((item, index) => {
+                    if(activeFilter === "barchasi" || item.category === activeFilter) {
+                        ul.appendChild(createMenuItem(item, day, index));
+                    }
+                });
+
+                dayDiv.appendChild(ul);
+                weeklyDiv.appendChild(dayDiv);
+            }
+            
+            if(weeklyDiv.children.length === 0) {
+                weeklyDiv.innerHTML = `<div class="empty-message">"${activeFilter}" toifasida ovqatlar mavjud emas.</div>`;
+            }
+        }
+
+        // Filter tugmalarini yaratish
+        function createFilterButtons() {
+            const filterContainer = document.getElementById('filterContainer');
+            filterContainer.innerHTML = "";
+            
+            categories.forEach(category => {
+                const button = document.createElement('button');
+                button.className = `filter-btn ${category === activeFilter ? 'active' : ''}`;
+                button.textContent = category === "barchasi" ? "Barchasi" : 
+                                    category === "ichimlik" ? "Ichimliklar" :
+                                    category === "issiq" ? "Issiq taomlar" : "Shirinliklar";
+                button.addEventListener('click', () => {
+                    activeFilter = category;
+                    // Update all filter buttons
+                    document.querySelectorAll('.filter-btn').forEach(btn => {
+                        btn.classList.remove('active');
+                    });
+                    button.classList.add('active');
+                    
+                    // Refresh current view
+                    if(document.getElementById('weeklyMenu').style.display === "block") {
+                        showWeeklyMenu();
+                    } else {
+                        showTodayMenu();
+                    }
+                });
+                filterContainer.appendChild(button);
+            });
+        }
+
+        // Menyu elementini yaratish
+        function createMenuItem(item, day, index) {
+            const li = document.createElement('li');
+            li.className = "menu-item";
+            li.setAttribute('data-day', day);
+            li.setAttribute('data-index', index);
+            
+            const ratingStars = item.popular ? '<i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>' : '<i class="fas fa-star"></i><i class="fas fa-star"></i>';
+            
+            li.innerHTML = `
+                <div class="item-header">
+                    <div class="item-name">${item.name}</div>
+                    <div class="item-price">${item.price.toLocaleString()} so'm</div>
+                </div>
+                <div class="item-description">${item.description}</div>
+                <div class="item-footer">
+                    <div class="item-calories">${item.calories} kaloriya</div>
+                    <div class="item-rating">${ratingStars}</div>
+                </div>
+            `;
+            
+            // Klik qilganda modal ochish
+            li.addEventListener('click', () => {
+                openItemModal(item, day, index);
+            });
+            
+            return li;
+        }
+
+        // Modal ochish
+        function openItemModal(item, day, index) {
+            const modal = document.getElementById('itemModal');
+            document.getElementById('modalItemName').textContent = item.name;
+            document.getElementById('modalDescription').textContent = item.description;
+            document.getElementById('modalCalories').textContent = `${item.calories} kaloriya`;
+            document.getElementById('modalPrice').textContent = `${item.price.toLocaleString()} so'm`;
+            
+            // Add to cart button
+            const addBtn = document.getElementById('addToOrderBtn');
+            addBtn.onclick = () => {
+                addToOrder(item, day, index);
+                closeModal();
+            };
+            
+            modal.style.display = "flex";
+        }
+
+        // Modalni yopish
+        function closeModal() {
+            document.getElementById('itemModal').style.display = "none";
+        }
+
+        // Buyurtmaga qo'shish
+        function addToOrder(item, day, index) {
+            // Check if item already exists in order
+            const existingItemIndex = currentOrder.findIndex(orderItem => 
+                orderItem.name === item.name && orderItem.day === day && orderItem.index === index);
+            
+            if(existingItemIndex !== -1) {
+                currentOrder[existingItemIndex].quantity += 1;
+            } else {
+                currentOrder.push({
+                    ...item,
+                    day: day,
+                    index: index,
+                    quantity: 1
+                });
+            }
+            
+            totalAmount += item.price;
+            updateOrderButton();
+            updateOrderSummary();
+            showNotification(`${item.name} buyurtmangizga qo'shildi!`);
+        }
+
+        // Order button yangilash
+        function updateOrderButton() {
+            const orderBtn = document.getElementById('orderBtn');
+            const itemCount = currentOrder.reduce((total, item) => total + item.quantity, 0);
+            orderBtn.innerHTML = `<i class="fas fa-shopping-cart"></i> Buyurtma (${itemCount})`;
+        }
+
+        // Order summary yangilash
+        function updateOrderSummary() {
+            const orderList = document.getElementById('orderList');
+            const orderTotal = document.getElementById('orderTotal');
+            
+            orderList.innerHTML = "";
+            
+            if(currentOrder.length === 0) {
+                orderList.innerHTML = `<div style="text-align:center; color:#999; font-style:italic;">Buyurtmalar hozircha bo'sh</div>`;
+                orderTotal.textContent = "0 so'm";
+                return;
+            }
+            
+            currentOrder.forEach((item, index) => {
+                const li = document.createElement('li');
+                li.className = "order-item";
+                li.innerHTML = `
+                    <div>
+                        <strong>${item.name}</strong>
+                        <div style="font-size:0.8rem; color:#666;">${item.quantity} x ${item.price.toLocaleString()} so'm</div>
+                    </div>
+                    <div>
+                        <strong>${(item.price * item.quantity).toLocaleString()} so'm</strong>
+                        <button class="remove-item" data-index="${index}" style="background:none; border:none; color:#f76c6c; margin-left:10px; cursor:pointer;">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+                orderList.appendChild(li);
+            });
+            
+            // Remove item event listeners
+            document.querySelectorAll('.remove-item').forEach(button => {
+                button.addEventListener('click', function() {
+                    const index = parseInt(this.getAttribute('data-index'));
+                    removeFromOrder(index);
+                });
+            });
+            
+            orderTotal.textContent = `${totalAmount.toLocaleString()} so'm`;
+        }
+
+        // Orderdan olib tashlash
+        function removeFromOrder(index) {
+            const item = currentOrder[index];
+            totalAmount -= item.price * item.quantity;
+            
+            currentOrder.splice(index, 1);
+            updateOrderButton();
+            updateOrderSummary();
+            showNotification(`${item.name} buyurtmangizdan olib tashlandi`);
+        }
+
+        // Notification ko'rsatish
+        function showNotification(message) {
+            const notification = document.getElementById('notification');
+            document.getElementById('notificationText').textContent = message;
+            
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Tasodifiy taom tanlash
+        function selectRandomMeal() {
+            const workingDays = Object.keys(weeklyMenu);
+            const randomDay = workingDays[Math.floor(Math.random() * workingDays.length)];
+            const randomMeal = weeklyMenu[randomDay][Math.floor(Math.random() * weeklyMenu[randomDay].length)];
+            
+            openItemModal(randomMeal, randomDay, 0);
+            showNotification(`Tasodifiy taom: ${randomMeal.name}`);
+        }
+
+        // Toggle button uchun event
+        const toggleBtn = document.getElementById('toggleWeeklyBtn');
+        const weeklyMenuDiv = document.getElementById('weeklyMenu');
+        let isWeeklyView = false;
+
+        toggleBtn.addEventListener('click', () => {
+            isWeeklyView = !isWeeklyView;
+            
+            if(isWeeklyView){
+                weeklyMenuDiv.style.display = "block";
+                document.getElementById('todayMenu').style.display = "none";
+                toggleBtn.innerHTML = '<i class="fas fa-calendar-day"></i> Bugungi menyu';
+                showWeeklyMenu();
+            } else {
+                weeklyMenuDiv.style.display = "none";
+                document.getElementById('todayMenu').style.display = "grid";
+                toggleBtn.innerHTML = '<i class="fas fa-calendar-alt"></i> Haftalik menyu';
+                showTodayMenu();
+            }
+        });
+
+        // Order summary ko'rsatish/yashirish
+        const orderBtn = document.getElementById('orderBtn');
+        const orderSummary = document.getElementById('orderSummary');
+        const closeOrderBtn = document.getElementById('closeOrderBtn');
+
+        orderBtn.addEventListener('click', () => {
+            orderSummary.classList.add('show');
+        });
+
+        closeOrderBtn.addEventListener('click', () => {
+            orderSummary.classList.remove('show');
+        });
+
+        // Random meal button
+        document.getElementById('randomBtn').addEventListener('click', selectRandomMeal);
+
+        // Modal close button
+        document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
+
+        // Modal tashqarisiga bosilganda yopish
+        window.addEventListener('click', (event) => {
+            const modal = document.getElementById('itemModal');
+            if(event.target === modal) {
+                closeModal();
+            }
+        });
+
+        // Sahifa yuklanganda
+        init();
+
+        // ======== JavaScript Tugashi =========
+    </script>
+</body>
+</html>
